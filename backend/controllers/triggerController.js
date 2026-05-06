@@ -21,17 +21,14 @@ const saveTrigger = async (req, res) => {
       return res.status(400).json({ error: 'Trigger type is required' });
     }
 
-    // Check if trigger already exists for this user
     let trigger = await EmergencyTrigger.findOne({ userId, triggerType });
 
     if (trigger) {
-      // Update existing trigger
       trigger.tapCount = tapCount || trigger.tapCount;
       trigger.sensitivity = sensitivity || trigger.sensitivity;
       await trigger.save();
-      console.log(`[v0] Trigger updated for user ${userId}: ${triggerType}`);
+      console.log(`Trigger updated for user ${userId}: ${triggerType}`);
     } else {
-      // Create new trigger
       trigger = new EmergencyTrigger({
         userId,
         triggerType,
@@ -39,9 +36,9 @@ const saveTrigger = async (req, res) => {
         sensitivity: sensitivity || 5
       });
       await trigger.save();
-      console.log(`[v0] Trigger saved for user ${userId}: ${triggerType}`);
+      console.log(`Trigger saved for user ${userId}: ${triggerType}`);
 
-      // Add trigger ID to user's emergencyTriggers array
+
       await User.findByIdAndUpdate(
         userId,
         { $push: { emergencyTriggers: trigger._id } },
@@ -76,7 +73,7 @@ const updateTrigger = async (req, res) => {
     trigger.isActive = isActive !== undefined ? isActive : trigger.isActive;
 
     await trigger.save();
-    console.log(`[v0] Trigger updated: ${id}`);
+    console.log(` Trigger updated: ${id}`);
 
     res.json({
       message: 'Trigger updated successfully',
@@ -99,9 +96,9 @@ const deleteTrigger = async (req, res) => {
     }
 
     await EmergencyTrigger.deleteOne({ _id: id });
-    console.log(`[v0] Trigger deleted: ${id}`);
+    console.log(` Trigger deleted: ${id}`);
 
-    // Remove trigger ID from user's emergencyTriggers array
+
     await User.findByIdAndUpdate(
       userId,
       { $pull: { emergencyTriggers: id } },
@@ -121,3 +118,4 @@ module.exports = {
   updateTrigger,
   deleteTrigger
 };
+

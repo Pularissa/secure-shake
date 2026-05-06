@@ -30,7 +30,7 @@ const addContact = async (req, res) => {
     });
 
     await contact.save();
-    console.log(`[v0] Contact added for user ${userId}: ${name}`);
+    console.log(`Contact added for user ${userId}: ${name}`);
 
     // Add contact ID to user's emergencyContacts array
     await User.findByIdAndUpdate(
@@ -66,7 +66,7 @@ const updateContact = async (req, res) => {
     contact.email = email || contact.email;
 
     await contact.save();
-    console.log(`[v0] Contact updated: ${id}`);
+    console.log(` Contact updated: ${id}`);
 
     res.json({
       message: 'Contact updated successfully',
@@ -89,7 +89,7 @@ const deleteContact = async (req, res) => {
     }
 
     await TrustedContact.deleteOne({ _id: id });
-    console.log(`[v0] Contact deleted: ${id}`);
+    console.log(` Contact deleted: ${id}`);
 
     // Remove contact ID from user's emergencyContacts array
     await User.findByIdAndUpdate(
@@ -111,3 +111,4 @@ module.exports = {
   updateContact,
   deleteContact
 };
+

@@ -67,3 +67,4 @@ const emergencyAlertSchema = new mongoose.Schema(
 );
 
 module.exports = mongoose.model('EmergencyAlert', emergencyAlertSchema);
+

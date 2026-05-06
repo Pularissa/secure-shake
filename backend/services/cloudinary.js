@@ -8,7 +8,7 @@ cloudinary.config({
 
 const uploadAudio = async (audioBase64, fileName) => {
   try {
-    console.log('[v0] Uploading audio file to Cloudinary');
+    console.log('Uploading audio file to Cloudinary');
     
     const result = await cloudinary.uploader.upload(
       `data:audio/mp3;base64,${audioBase64}`,
@@ -20,7 +20,7 @@ const uploadAudio = async (audioBase64, fileName) => {
       }
     );
 
-    console.log(`[v0] Audio uploaded successfully. URL: ${result.secure_url}`);
+    console.log(` Audio uploaded successfully. URL: ${result.secure_url}`);
     return {
       success: true,
       url: result.secure_url,
@@ -39,3 +39,4 @@ const uploadAudio = async (audioBase64, fileName) => {
 module.exports = {
   uploadAudio
 };
+

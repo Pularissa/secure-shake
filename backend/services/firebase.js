@@ -1,6 +1,5 @@
 const admin = require('firebase-admin');
 
-// Initialize Firebase Admin SDK
 const initializeFirebase = () => {
   if (!admin.apps.length) {
     const serviceAccount = {
@@ -20,7 +19,7 @@ const sendPushNotification = async (deviceTokens, title, body, data = {}) => {
     initializeFirebase();
 
     if (!deviceTokens || deviceTokens.length === 0) {
-      console.log('[v0] No device tokens provided for push notification');
+      console.log(' No device tokens provided for push notification');
       return { success: true, sentCount: 0 };
     }
 
@@ -47,7 +46,7 @@ const sendPushNotification = async (deviceTokens, title, body, data = {}) => {
       }
     };
 
-    console.log(`[v0] Sending push notifications to ${deviceTokens.length} device(s)`);
+    console.log(`Sending push notifications to ${deviceTokens.length} device(s)`);
     const response = await admin.messaging().sendMulticast({
       tokens: deviceTokens,
       notification: message.notification,
@@ -56,7 +55,7 @@ const sendPushNotification = async (deviceTokens, title, body, data = {}) => {
       apns: message.apns
     });
 
-    console.log(`[v0] Push notifications sent. Success: ${response.successCount}, Failed: ${response.failureCount}`);
+    console.log(` Push notifications sent. Success: ${response.successCount}, Failed: ${response.failureCount}`);
     return {
       success: true,
       sentCount: response.successCount,
@@ -75,3 +74,4 @@ module.exports = {
   initializeFirebase,
   sendPushNotification
 };
+

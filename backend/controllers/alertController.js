@@ -15,8 +15,8 @@ const triggerAlert = async (req, res) => {
       return res.status(400).json({ error: 'Location data is required' });
     }
 
-    console.log(`[v0] Emergency alert triggered by user ${userId}`);
-    console.log(`[v0] Location: ${location.lat}, ${location.lng}`);
+    console.log(` Emergency alert triggered by user ${userId}`);
+    console.log(` Location: ${location.lat}, ${location.lng}`);
 
     // Step 1: Get user and their trusted contacts
     const user = await User.findById(userId).populate('emergencyContacts');
@@ -30,7 +30,7 @@ const triggerAlert = async (req, res) => {
 
     // Step 2: Reverse geocode location to get address
     const geoData = await reverseGeocode(location.lat, location.lng);
-    console.log(`[v0] Geocoded address: ${geoData.address}`);
+    console.log(` Geocoded address: ${geoData.address}`);
 
     // Step 3: Create emergency alert document
     const alert = new EmergencyAlert({
@@ -51,7 +51,7 @@ const triggerAlert = async (req, res) => {
     });
 
     await alert.save();
-    console.log(`[v0] Emergency alert created with ID: ${alert._id}`);
+    console.log(` Emergency alert created with ID: ${alert._id}`);
 
     // Step 4: Upload audio file if provided
     if (audioBase64) {
@@ -65,7 +65,7 @@ const triggerAlert = async (req, res) => {
           uploadedAt: new Date()
         };
         await alert.save();
-        console.log(`[v0] Audio file uploaded and saved`);
+        console.log(`Audio file uploaded and saved`);
       }
     }
 
@@ -73,7 +73,7 @@ const triggerAlert = async (req, res) => {
     const mapsLink = `https://maps.google.com/?q=${location.lat},${location.lng}`;
     const smsMessage = `Emergency! ${user.name} needs help. Location: ${geoData.address} ${mapsLink}`;
 
-    console.log(`[v0] Sending SMS alerts to ${user.emergencyContacts.length} contacts`);
+    console.log(` Sending SMS alerts to ${user.emergencyContacts.length} contacts`);
     
     const smsPromises = user.emergencyContacts.map(contact =>
       sendSmsAlert(contact.phone, smsMessage).then(result => ({
@@ -95,15 +95,33 @@ const triggerAlert = async (req, res) => {
       }
     });
 
-    // Step 6: Send push notifications (if device tokens available)
-    // Note: Device tokens would be stored in User model or a separate DeviceToken collection
-    // This is a placeholder for the actual implementation
-    console.log('[v0] Push notification support - device tokens to be implemented in frontend');
+    // Step 6: Send push notifications to contacts who are also SecureShake users
+    try {
+      const contactPhones = user.emergencyContacts.map(c => c.phone);
+      const contactUsers = await User.find({ phone: { $in: contactPhones }, pushToken: { $ne: '' } });
+      
+      const deviceTokens = contactUsers.map(u => u.pushToken);
+      
+      if (deviceTokens.length > 0) {
+        await sendPushNotification(
+          deviceTokens,
+          'EMERGENCY ALERT',
+          `${user.name} has triggered an emergency alert!`,
+          {
+            alertId: alert._id.toString(),
+            userId: userId.toString(),
+            type: 'EMERGENCY'
+          }
+        );
+      }
+    } catch (pushError) {
+      console.error(' Push notification error:', pushError);
+    }
 
     // Step 7: Update alert status to sent
     alert.status = 'sent';
     await alert.save();
-    console.log(`[v0] Emergency alert sent successfully`);
+    console.log(` Emergency alert sent successfully`);
 
     res.status(201).json({
       message: 'Emergency alert triggered successfully',
@@ -171,14 +189,14 @@ const resendAlert = async (req, res) => {
     const user = await User.findById(userId);
     const smsMessage = `Emergency! ${user.name} needs help. Location: ${alert.location.address} ${mapsLink}`;
 
-    console.log(`[v0] Resending alert ${id}`);
+    console.log(` Resending alert ${id}`);
 
     const resendPromises = alert.notifiedContacts.map(notification =>
       sendSmsAlert(notification.name, smsMessage)
     );
 
     await Promise.all(resendPromises);
-    console.log('[v0] Alert resent successfully');
+    console.log('Alert resent successfully');
 
     res.json({
       message: 'Alert resent successfully',
@@ -196,3 +214,4 @@ module.exports = {
   getAlertDetails,
   resendAlert
 };
+

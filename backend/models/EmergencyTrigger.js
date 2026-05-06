@@ -39,3 +39,4 @@ const emergencyTriggerSchema = new mongoose.Schema(
 );
 
 module.exports = mongoose.model('EmergencyTrigger', emergencyTriggerSchema);
+

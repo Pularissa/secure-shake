@@ -5,13 +5,13 @@ const reverseGeocode = async (lat, lng) => {
     const googleMapsApiKey = process.env.GOOGLE_MAPS_API_KEY;
     
     if (!googleMapsApiKey) {
-      console.warn('[v0] Google Maps API key not configured');
+      console.warn(' Google Maps API key not configured');
       return {
         address: `${lat.toFixed(4)}, ${lng.toFixed(4)}`
       };
     }
 
-    console.log(`[v0] Reverse geocoding location: ${lat}, ${lng}`);
+    console.log(` Reverse geocoding location: ${lat}, ${lng}`);
     
     const response = await axios.get(
       `https://maps.googleapis.com/maps/api/geocode/json`,
@@ -25,7 +25,7 @@ const reverseGeocode = async (lat, lng) => {
 
     if (response.data.results && response.data.results.length > 0) {
       const address = response.data.results[0].formatted_address;
-      console.log(`[v0] Address resolved: ${address}`);
+      console.log(` Address resolved: ${address}`);
       return { address };
     }
 
@@ -43,3 +43,4 @@ const reverseGeocode = async (lat, lng) => {
 module.exports = {
   reverseGeocode
 };
+

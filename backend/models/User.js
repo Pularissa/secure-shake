@@ -19,9 +19,19 @@ const userSchema = new mongoose.Schema(
       required: true,
       trim: true
     },
+    emergencyNumber: {
+      type: String,
+      default: '',
+      trim: true
+    },
     passwordHash: {
       type: String,
       required: true
+    },
+    pushToken: {
+      type: String,
+      default: '',
+      trim: true
     },
     emergencyContacts: [
       {
@@ -48,3 +58,4 @@ const userSchema = new mongoose.Schema(
 );
 
 module.exports = mongoose.model('User', userSchema);
+

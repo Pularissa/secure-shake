@@ -35,3 +35,4 @@ const trustedContactSchema = new mongoose.Schema(
 );
 
 module.exports = mongoose.model('TrustedContact', trustedContactSchema);
+

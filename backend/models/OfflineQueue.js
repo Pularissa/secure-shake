@@ -24,3 +24,4 @@ const offlineQueueSchema = new mongoose.Schema(
 );
 
 module.exports = mongoose.model('OfflineQueue', offlineQueueSchema);
+

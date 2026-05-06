@@ -17,3 +17,4 @@ router.get('/:id', getAlertDetails);
 router.post('/:id/resend', resendAlert);
 
 module.exports = router;
+

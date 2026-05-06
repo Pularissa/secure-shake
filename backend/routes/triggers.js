@@ -17,3 +17,4 @@ router.put('/:id', updateTrigger);
 router.delete('/:id', deleteTrigger);
 
 module.exports = router;
+
